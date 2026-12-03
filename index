@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Bond Builders: a research-based number bonds app for early grades. Counters, missing parts, fast recall, make ten and story problems.">
+<meta property="og:title" content="Bond Builders">
+<meta property="og:description" content="A research-based number bonds app for early grades.">
+<meta name="theme-color" content="#E9F2F4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cline x1='20' y1='9' x2='9' y2='25' stroke='%2317243F' stroke-width='2.5'/%3E%3Cline x1='20' y1='9' x2='31' y2='25' stroke='%2317243F' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='9' r='7.5' fill='white' stroke='%2317243F' stroke-width='2.5'/%3E%3Ccircle cx='9' cy='25' r='7' fill='%23DE3E44'/%3E%3Ccircle cx='31' cy='25' r='7' fill='%23F2AE1C'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Bond Builders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ABeeZee&family=Andika:wght@400;700&display=swap">
+<style>
+/* Layout: one app shell, a numbered learning path on home, and a two-column play board (picture | answer) that stacks on phones. Two-colour counters (red / yellow) carry the part-part-whole idea everywhere. */
+:root{
+  --bg:#E9F2F4; --surface:#FFFFFF; --surface-2:#F3F8F9; --off:#E3ECF0;
+  --ink:#17243F; --muted:#566682; --line:#CFDEE3;
+  --frame:#2B3A5C; --frame-line:#B9C9D6;
+  --red:#DE3E44; --red-soft:#FBE1E2; --yellow:#F2AE1C; --yellow-soft:#FDF0CF;
+  --accent:#2453C9; --accent-soft:#DFE8FB; --accent-ink:#FFFFFF;
+  --good:#17803D; --good-soft:#DDF3E4; --warn:#9A5B00; --warn-soft:#FFF1D6;
+  --shade:rgba(23,36,63,.22);
+  --num:'ABeeZee', Verdana, serif;
+  --ui:'Andika', Verdana, serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1523; --surface:#172135; --surface-2:#1D2940; --off:#121B2B;
+    --ink:#EAF0FA; --muted:#A2B0C8; --line:#2B3954;
+    --frame:#8FA3C7; --frame-line:#33435F;
+    --red:#F0565B; --red-soft:#3F1D24; --yellow:#F5BE3C; --yellow-soft:#3D3115;
+    --accent:#7A9CFF; --accent-soft:#1E2C52; --accent-ink:#0B1326;
+    --good:#4CD483; --good-soft:#15342A; --warn:#F2B04E; --warn-soft:#3A2A12;
+    --shade:rgba(0,0,0,.4); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1523; --surface:#172135; --surface-2:#1D2940; --off:#121B2B;
+  --ink:#EAF0FA; --muted:#A2B0C8; --line:#2B3954;
+  --frame:#8FA3C7; --frame-line:#33435F;
+  --red:#F0565B; --red-soft:#3F1D24; --yellow:#F5BE3C; --yellow-soft:#3D3115;
+  --accent:#7A9CFF; --accent-soft:#1E2C52; --accent-ink:#0B1326;
+  --good:#4CD483; --good-soft:#15342A; --warn:#F2B04E; --warn-soft:#3A2A12;
+  --shade:rgba(0,0,0,.4); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:17px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 48px}
+h1,h2,h3{font-family:var(--num);font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--num);font-size:1.4rem;background:none;border:0;padding:0;cursor:pointer}
+.brand svg{width:40px;height:34px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.navbtn{border:0;background:none;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:700;color:var(--muted)}
+.navbtn[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.seg{display:inline-flex;background:var(--off);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:700;color:var(--muted);font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px var(--shade)}
+
+/* buttons */
+.btn{border:2px solid var(--line);background:var(--surface);padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted);padding-inline:8px}
+.btn.ghost:hover{color:var(--ink)}
+.btn.round{width:48px;height:48px;padding:0;justify-content:center;font-size:1.6rem;font-family:var(--num)}
+.btn[disabled]{opacity:.5;cursor:default}
+.speak{border:0;background:var(--accent-soft);color:var(--accent);width:38px;height:38px;border-radius:50%;cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle;flex:none}
+.speak svg{width:20px;height:20px}
+
+/* home */
+.hello{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;background:var(--surface);border-radius:24px;padding:28px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--accent)}
+.hello h1{font-size:clamp(1.9rem,4.4vw,2.8rem);margin-block:6px 10px}
+.lead{color:var(--muted);font-size:1.05rem;max-width:44ch}
+.hello-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hello-art{display:grid;gap:10px;justify-items:center}
+.hello-art .bond{width:min(100%,240px)}
+.sec{font-size:1.4rem;margin-block:28px 12px}
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stage{width:100%;height:100%;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:var(--r);padding:16px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;position:relative}
+.stage:hover{border-color:var(--accent)}
+.stage.next{border-color:var(--accent)}
+.sn{grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--off);display:grid;place-items:center;font-family:var(--num);font-size:1.2rem}
+.stage.next .sn{background:var(--accent);color:var(--accent-ink)}
+.st{display:flex;flex-direction:column;gap:2px;min-width:0}
+.phase{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.sname{font-family:var(--num);font-size:1.2rem}
+.sdesc{color:var(--muted);font-size:.95rem}
+.stage .stars{grid-column:2}
+.badge{position:absolute;top:12px;right:12px;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px}
+.stars{display:inline-flex;gap:2px}
+.stars svg{width:18px;height:18px}
+.stars svg.on{fill:var(--yellow)} .stars svg.off{fill:var(--off)}
+.stars.big svg{width:56px;height:56px}
+.summary{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface);border-radius:var(--r);padding:16px 20px;margin-top:12px}
+.meter{flex:1 1 220px;height:12px;background:var(--off);border-radius:999px;overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.meter .m-f{background:var(--good)} .meter .m-l{background:var(--yellow)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+/* play */
+.playbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-block:4px 14px}
+.ptitle{flex:1;min-width:0}
+.ptitle h1{font-size:1.6rem}
+.dots{display:flex;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--off);border:2px solid transparent}
+.dot.ok{background:var(--good)} .dot.miss{background:var(--yellow)} .dot.cur{border-color:var(--accent);background:var(--surface)}
+.board{background:var(--surface);border-radius:24px;padding:24px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.vis{display:grid;gap:16px;justify-items:center;min-width:0}
+.inp{display:grid;gap:14px;align-content:start}
+.prompt{font-family:var(--num);font-size:clamp(1.4rem,3.4vw,2rem);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;text-align:center}
+.prompt.sm{font-size:1.3rem;justify-content:flex-start;text-align:left}
+.qm{display:inline-grid;place-items:center;min-width:1.4em;border:3px dashed var(--accent);border-radius:10px;color:var(--accent);padding-inline:4px}
+.hint-label{color:var(--muted);font-weight:700}
+
+/* ten-frames */
+.frames{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:100%}
+.frame{display:grid;grid-template-columns:repeat(5,1fr);border:4px solid var(--frame);border-radius:10px;background:var(--surface);width:min(100%,330px)}
+.frames.sm .frame{width:min(100%,250px)}
+.cell{aspect-ratio:1;border-right:2px solid var(--frame-line);border-bottom:2px solid var(--frame-line);display:grid;place-items:center}
+.cell:nth-child(5n){border-right:0}
+.cell:nth-child(n+6){border-bottom:0}
+.cell.off{background:var(--off)}
+.ctr{width:76%;aspect-ratio:1;border-radius:50%;border:0;padding:0;box-shadow:inset 0 -4px 0 var(--shade);display:grid;place-items:center;font-family:var(--num);font-size:1.1rem;color:#17243F}
+.ctr.r{background:var(--red)} .ctr.y{background:var(--yellow)}
+button.ctr{cursor:pointer;transition:transform .12s}
+button.ctr:hover{transform:scale(1.06)}
+button.ctr:active{transform:scale(.9)}
+.ctr.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0ms)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.slot{width:70%;aspect-ratio:1;border-radius:50%;border:3px dashed var(--accent);opacity:.8}
+
+/* number bond */
+.bond{width:min(100%,260px);height:auto;display:block}
+.bond .bl{stroke:var(--frame);stroke-width:4}
+.bond circle{stroke-width:4}
+.bond .bw{fill:var(--surface);stroke:var(--frame)}
+.bond .bp1{fill:var(--red-soft);stroke:var(--red)}
+.bond .bp2{fill:var(--yellow-soft);stroke:var(--yellow)}
+.bond .miss{fill:var(--surface-2);stroke:var(--accent);stroke-dasharray:7 6}
+.bond .solved{stroke:var(--good);stroke-width:5}
+.bond .bt{fill:var(--ink);font-family:var(--num);font-size:34px}
+.bond .bt-miss{fill:var(--accent)}
+.bondbox{display:grid;justify-items:center}
+
+/* answers */
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.choice{font-family:var(--num);font-size:2.2rem;padding:14px 0;border-radius:var(--r);border:3px solid var(--line);background:var(--surface-2);cursor:pointer}
+.choice:hover:not([disabled]){border-color:var(--accent)}
+.choice.right{border-color:var(--good);background:var(--good-soft)}
+.choice.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.entry{font-family:var(--num);font-size:2.6rem;text-align:center;border:3px dashed var(--accent);border-radius:var(--r);min-height:76px;display:grid;place-items:center;background:var(--surface-2)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.key{font-family:var(--num);font-size:1.7rem;height:60px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);cursor:pointer}
+.key:active{transform:translateY(1px)}
+.key.alt{color:var(--muted)}
+.key.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fb{display:none;border-radius:var(--r);padding:12px 14px;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fb.good,.fb.bad{display:flex}
+.fb.good{background:var(--good-soft)}
+.fb.bad{background:var(--warn-soft)}
+.fbtext{font-weight:700;font-size:1.05rem;flex:1 1 160px}
+.eq{font-family:var(--num);font-size:clamp(2.4rem,8vw,4.2rem);display:flex;gap:.28em;align-items:center;justify-content:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.eq.mid{font-size:clamp(2rem,6vw,3rem)}
+.blank{display:inline-grid;place-items:center;min-width:1.5em;min-height:1.2em;border:4px dashed var(--accent);border-radius:14px;color:var(--accent);padding-inline:.1em}
+.blank.filled{border-style:solid;border-color:var(--good);color:var(--ink)}
+.tbar{width:min(100%,420px);height:10px;background:var(--off);border-radius:999px;overflow:hidden}
+.tbar span{display:block;height:100%;width:0;background:var(--accent);transition:width 3s linear}
+.tbar.slow span{background:var(--muted)}
+.tlabel{color:var(--muted);font-size:.9rem;min-height:1.4em}
+.chain{font-family:var(--num);font-size:1.35rem;text-align:center;min-height:1.6em}
+.r-t{color:var(--red)} .y-t{color:var(--warn)}
+.chain b{font-weight:400;background:var(--accent-soft);padding:0 6px;border-radius:6px}
+.story{font-size:1.3rem;line-height:1.6;background:var(--surface-2);border-radius:var(--r);padding:18px 20px;display:flex;gap:12px;align-items:flex-start;max-width:52ch}
+
+/* explore */
+.whole-pick{display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:18px}
+.whole-pick .label{font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-size:.85rem}
+.wholeN{font-family:var(--num);font-size:2.8rem;min-width:2ch;text-align:center}
+.eq-small{font-family:var(--num);font-size:2rem}
+.found{margin-top:24px;border-top:2px solid var(--line);padding-top:18px;display:grid;gap:12px}
+.found h3{font-size:1.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.waychip{font-family:var(--num);font-size:1.15rem;padding:6px 14px;border-radius:999px;background:var(--surface-2);border:2px solid var(--line);min-width:84px;text-align:center}
+.waychip.got{border-color:var(--good);background:var(--good-soft)}
+.waychip.empty{border-style:dashed;color:transparent}
+.note{color:var(--muted)}
+
+/* results / map / grown-ups */
+.results{display:grid;gap:14px;justify-items:center;text-align:center}
+.results h2{font-size:2rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tablewrap{overflow-x:auto;width:100%;max-width:640px}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.chip.fast{background:var(--good-soft);color:var(--good)}
+.chip.ok{background:var(--accent-soft);color:var(--accent)}
+.chip.no{background:var(--warn-soft);color:var(--warn)}
+.missed{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.page{background:var(--surface);border-radius:24px;padding:24px;display:grid;gap:18px}
+.page h1{font-size:1.9rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--surface-2);border-radius:var(--r);padding:14px}
+.stat b{display:block;font-family:var(--num);font-weight:400;font-size:2rem}
+.stat span{color:var(--muted);font-size:.9rem}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;align-items:center}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
+.gridwrap{overflow-x:auto;padding-bottom:6px}
+.mgrid{display:grid;gap:5px;min-width:max-content}
+.mrow{display:flex;gap:5px;align-items:center}
+.mlabel{width:68px;font-family:var(--num);color:var(--muted);font-size:.9rem;flex:none}
+.mc{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-family:var(--num);font-size:.95rem;flex:none}
+.mc.new,.legend .new{background:var(--off);color:var(--muted)}
+.mc.learning,.legend .learning{background:var(--yellow-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--yellow)}
+.mc.fluent,.legend .fluent{background:var(--good);color:var(--surface)}
+.confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--warn-soft);padding:12px 14px;border-radius:var(--r)}
+.prose{max-width:68ch;display:grid;gap:10px}
+.prose h2{font-size:1.35rem;margin-top:8px}
+.prose ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.research td:first-child{width:38%}
+.research td:last-child{white-space:nowrap;color:var(--muted)}
+
+@media (max-width:820px){
+  .path{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:760px){
+  .split{grid-template-columns:1fr}
+  .hello{grid-template-columns:1fr;padding:22px}
+  .hello-art{order:-1}
+  .hello-art .bond{width:180px}
+}
+@media (max-width:540px){
+  .path{grid-template-columns:1fr}
+  .board,.page{padding:16px;border-radius:18px}
+  .research td:last-child{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){
+  .ctr.pop{animation:none}
+  .tbar span{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="brand" data-nav="home" aria-label="Bond Builders home">
+      <svg viewBox="0 0 40 34" aria-hidden="true"><line x1="20" y1="9" x2="9" y2="25" stroke="currentColor" stroke-width="2.5"/><line x1="20" y1="9" x2="31" y2="25" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="9" r="7.5" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/><circle cx="9" cy="25" r="7" fill="var(--red)"/><circle cx="31" cy="25" r="7" fill="var(--yellow)"/></svg>
+      Bond Builders
+    </button>
+    <nav class="nav" aria-label="Main">
+      <button class="navbtn" data-nav="home">Stages</button>
+      <button class="navbtn" data-nav="map">Progress</button>
+      <button class="navbtn" data-nav="grownups">For grown-ups</button>
+      <span class="seg" role="group" aria-label="Number range">
+        <button data-range="10">Bonds to 10</button>
+        <button data-range="20">to 20</button>
+      </span>
+    </nav>
+  </header>
+  <main id="app" aria-live="polite"></main>
+</div>
+
+<script>
+(function(){
+const KEY='bondbuilders.v1';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const app=$('#app');
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pickOne=arr=>arr[Math.floor(Math.random()*arr.length)];
+const shuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+/* ---------- state ---------- */
+function fresh(){return {range:10,facts:{},stars:{},explore:{},exploreN:10,log:[]};}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw)return Object.assign(fresh(),JSON.parse(raw));}catch(e){}return fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+let S=load();
+
+const STAGES=[
+  {id:'explore',name:'Build It',phase:'Concrete',desc:'Flip red and yellow counters to find every way to split a number.'},
+  {id:'missing',name:'Fill the Frame',phase:'Concrete to picture',desc:'Look at the empty spots. How many more make the whole?'},
+  {id:'bond',name:'Bond Puzzles',phase:'Picture to symbol',desc:'Fill the empty circle: part, part, whole.'},
+  {id:'quick',name:'Lightning Facts',phase:'Fluency',desc:'Ten quick facts a day. Try to just know them.'},
+  {id:'make10',name:'Make Ten',phase:'Strategy',desc:'Fill a ten-frame first to add numbers like 9 + 6.'},
+  {id:'story',name:'Story Bonds',phase:'Apply',desc:'Solve short stories with part, part, whole.'}
+];
+
+/* ---------- facts & mastery ---------- */
+// A fact is "whole n, known part a" -> the child supplies n - a (or the whole).
+// Fluent = 3 correct answers in a row, each under 3 seconds, without the picture hint.
+function recordFact(n,a,ok,ms,hinted){
+  const k=n+'|'+a;
+  const f=S.facts[k]||(S.facts[k]={seen:0,right:0,streak:0,mastered:false});
+  f.seen++; f.last=Date.now();
+  if(ok){
+    f.right++;
+    if(ms!=null&&!hinted){ if(ms<3000) f.streak++; else f.streak=0; }
+  } else { f.streak=0; f.mastered=false; }
+  if(f.streak>=3) f.mastered=true;
+  save();
+}
+function status(n,a){const f=S.facts[n+'|'+a];return !f?'new':f.mastered?'fluent':'learning';}
+function pool(filter){const out=[];for(let n=2;n<=S.range;n++)for(let a=1;a<n;a++)if(!filter||filter([n,a]))out.push([n,a]);return out;}
+function pickFacts(count,filter){
+  const items=pool(filter).map(([n,a])=>{
+    const f=S.facts[n+'|'+a]; let w;
+    if(!f) w=3; else if(f.mastered) w=(Date.now()-(f.last||0)>864e5)?2:0.5; else w=6;
+    if(n===10) w*=2.2; if(n===5) w*=1.4; if(S.range===20&&n>10) w*=1.3;
+    return {n,a,w,isNew:!f};
+  });
+  const known=items.filter(i=>!i.isNew).length;
+  const newCap=Math.max(4,count-known);
+  const out=[]; let newCount=0;
+  while(out.length<count&&items.length){
+    const tot=items.reduce((s,i)=>s+i.w,0); let r=Math.random()*tot, idx=0;
+    for(;idx<items.length;idx++){r-=items[idx].w;if(r<=0)break;}
+    if(idx>=items.length)idx=items.length-1;
+    const it=items.splice(idx,1)[0];
+    if(it.isNew){if(newCount>=newCap)continue;newCount++;}
+    it.label=`${it.a} and ${it.n-it.a} make ${it.n}`;
+    out.push(it);
+  }
+  return shuffle(out);
+}
+function factStats(){let fl=0,le=0,ne=0;pool().forEach(([n,a])=>{const s=status(n,a);if(s==='fluent')fl++;else if(s==='learning')le++;else ne++;});return {fl,le,ne,total:fl+le+ne};}
+
+/* ---------- speech ---------- */
+function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const speak=t=>`<button class="speak" data-say="${esc(t)}" aria-label="Read aloud">${SPK}</button>`;
+
+/* ---------- drawing ---------- */
+const STAR='<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/>';
+function starsHTML(k,big){return `<span class="stars${big?' big':''}" role="img" aria-label="${k} of 3 stars">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<k?'on':'off'}">${STAR}</svg>`).join('')}</span>`;}
+
+// states: array of 'r' | 'y' | 'o' (empty spot inside the whole) | '' (outside the whole)
+function framesHTML(states,o={}){
+  const nF=Math.max(1,Math.ceil(states.length/10)); let h=`<div class="frames${o.sm?' sm':''}">`, yi=0;
+  for(let f=0;f<nF;f++){
+    h+='<div class="frame">';
+    for(let i=0;i<10;i++){
+      const k=f*10+i, s=states[k]||''; let inner='';
+      if(s==='r'||s==='y'){
+        if(s==='y')yi++;
+        const pop=(o.popY&&s==='y')||(o.popRange&&k>=o.popRange[0]&&k<o.popRange[1]);
+        const cls=`ctr ${s}${pop?' pop':''}`, d=pop?` style="--d:${(o.popRange?k-o.popRange[0]:yi)*70}ms"`:'';
+        const lab=(o.numberY&&s==='y')?yi:'';
+        inner=o.interactive
+          ?`<button class="${cls}" data-i="${k}" aria-label="Counter ${k+1}, ${s==='r'?'red':'yellow'}. Tap to flip."></button>`
+          :`<span class="${cls}"${d}>${lab}</span>`;
+      } else if(s==='o') inner='<span class="slot"></span>';
+      h+=`<div class="cell${s===''?' off':''}">${inner}</div>`;
+    }
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function bondSVG(w,p1,p2,miss,reveal){
+  const node=(x,y,r,v,key,base)=>{
+    const m=miss===key, cls=base+(m?(reveal?' solved':' miss'):'');
+    return `<circle cx="${x}" cy="${y}" r="${r}" class="${cls}"/><text x="${x}" y="${y+1}" class="bt${m&&!reveal?' bt-miss':''}"${m?' id="missTxt"':''} text-anchor="middle" dominant-baseline="central">${m&&!reveal?'?':v}</text>`;
+  };
+  const lab=(key,v)=>miss===key&&!reveal?'missing':v;
+  return `<svg class="bond" viewBox="0 0 260 190" role="img" aria-label="Number bond. Whole ${lab('w',w)}. Parts ${lab('p1',p1)} and ${lab('p2',p2)}."><line x1="130" y1="50" x2="60" y2="142" class="bl"/><line x1="130" y1="50" x2="200" y2="142" class="bl"/>${node(130,50,40,w,'w','bw')}${node(60,142,34,p1,'p1','bp1')}${node(200,142,34,p2,'p2','bp2')}</svg>`;
+}
+const padHTML=()=>`<div class="pad" role="group" aria-label="Number pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" data-k="${d}">${d}</button>`).join('')}<button class="key alt" data-k="back" aria-label="Delete">⌫</button><button class="key" data-k="0">0</button><button class="key go" data-k="ok" aria-label="Check answer">✓</button></div>`;
+
+/* ---------- input & flow helpers ---------- */
+let keyHandler=null, timers=[], current='home';
+document.addEventListener('keydown',e=>{if(keyHandler&&!e.metaKey&&!e.ctrlKey&&!e.altKey)keyHandler(e);});
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function bindPad(root,{onChange,onSubmit}){
+  let val='', locked=false;
+  const set=v=>{val=v;onChange(val);};
+  const press=k=>{
+    if(locked)return;
+    if(k==='back')set(val.slice(0,-1));
+    else if(k==='ok'){if(val!==''){locked=true;onSubmit(val);}}
+    else if(val.length<2)set(val==='0'?k:val+k);
+  };
+  $$('.key',root).forEach(b=>b.onclick=()=>press(b.dataset.k));
+  const handler=e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace'){e.preventDefault();press('back');}else if(e.key==='Enter'){e.preventDefault();press('ok');}};
+  keyHandler=handler;
+  return {unlock(){locked=false;keyHandler=handler;},clear(){set('');},lock(){locked=true;}};
+}
+function feedback(el,ok,html,onNext,autoMs){
+  el.className='fb '+(ok?'good':'bad');
+  el.innerHTML=`<div class="fbtext">${html}</div><button class="btn primary" id="nextBtn">Next →</button>`;
+  let fired=false; const fire=()=>{if(fired)return;fired=true;onNext();};
+  $('#nextBtn').onclick=fire;
+  keyHandler=e=>{if(e.key==='Enter'){e.preventDefault();fire();}};
+  if(ok&&autoMs)later(fire,autoMs);
+}
+function shell(stage,total){
+  app.innerHTML=`<section class="play"><div class="playbar"><button class="btn ghost" data-nav-home>← All stages</button><div class="ptitle"><span class="phase">${stage.phase}</span><h1>${stage.name}</h1></div><div class="dots" id="dots" aria-hidden="true">${Array.from({length:total||0},()=>'<span class="dot"></span>').join('')}</div></div><div class="board" id="board"></div></section>`;
+  return $('#board');
+}
+function setDots(i,res){$$('#dots .dot').forEach((d,k)=>{d.className='dot'+(k<res.length?(res[k].ok?' ok':' miss'):'')+(k===i?' cur':'');});}
+function round(stage,items,renderItem){
+  const board=shell(stage,items.length), res=[]; let i=0;
+  const step=()=>{
+    if(i>=items.length)return finish(stage,res);
+    setDots(i,res); clearT();
+    renderItem(board,items[i],(ok,extra)=>{res.push(Object.assign({},items[i],{ok},extra||{}));i++;step();});
+  };
+  step();
+}
+function clearT(){timers.forEach(clearTimeout);timers=[];}
+function finish(stage,res){
+  setDots(-1,res);
+  const score=res.filter(r=>r.ok).length,total=res.length;
+  const stars=score>=total?3:score>=Math.ceil(total*.75)?2:score>=Math.ceil(total*.5)?1:0;
+  S.stars[stage.id]=Math.max(S.stars[stage.id]||0,stars);
+  S.log.unshift({t:Date.now(),stage:stage.id,score,total}); S.log=S.log.slice(0,40); save();
+  let msg=stars===3?'Every one right. Great bonds!':stars===2?'Strong work. Just a few to practise.':'Good start. Play again and use the counters to help.';
+  let detail='';
+  if(stage.id==='quick'){
+    const fast=res.filter(r=>r.ok&&r.ms<3000).length;
+    msg=`${fast} of ${total} answered from memory in under 3 seconds.`;
+    detail=`<div class="tablewrap"><table><thead><tr><th>Fact</th><th>Time</th><th>Result</th></tr></thead><tbody>${res.map(r=>{const f=r.ok&&r.ms<3000;return `<tr><td>${r.label}</td><td class="num">${(r.ms/1000).toFixed(1)} s</td><td><span class="chip ${f?'fast':r.ok?'ok':'no'}">${f?'From memory':r.ok?'Right, still counting':'Not yet'}</span></td></tr>`;}).join('')}</tbody></table></div>`;
+  } else {
+    const missed=res.filter(r=>!r.ok);
+    if(missed.length)detail=`<p class="note">Practise these:</p><div class="missed">${missed.map(r=>`<span class="chip no">${r.label}</span>`).join('')}</div>`;
+  }
+  $('#board').innerHTML=`<div class="results">${starsHTML(stars,true)}<h2>${score} of ${total} right</h2><p class="lead">${msg}</p>${detail}<div class="row"><button class="btn primary" data-stage="${stage.id}">Play again</button><button class="btn" data-nav-home>Back to stages</button></div></div>`;
+  keyHandler=null;
+}
+
+/* ---------- stage 1: Build It (explore) ---------- */
+function playExplore(stage){
+  const board=shell(stage,0);
+  let n=Math.min(S.exploreN||10,S.range), cells=Array(n).fill('r');
+  const render=(focusI,msg)=>{
+    const r=cells.filter(c=>c==='r').length, y=n-r;
+    const slots=n>10?20:10, states=Array.from({length:slots},(_,k)=>k<n?cells[k]:'');
+    const found=S.explore[n]||[], complete=found.length===n+1;
+    const chips=[];for(let k=n;k>=0;k--){const got=found.includes(k);chips.push(`<span class="waychip ${got?'got':'empty'}">${got?`${k} + ${n-k}`:'?'}</span>`);}
+    board.innerHTML=`
+      <div class="whole-pick"><span class="label">Whole</span><button class="btn round" id="minus" aria-label="Smaller whole" ${n<=2?'disabled':''}>−</button><span class="wholeN" aria-live="polite">${n}</span><button class="btn round" id="plus" aria-label="Bigger whole" ${n>=S.range?'disabled':''}>+</button></div>
+      <div class="split">
+        <div class="vis"><p class="prompt">Tap a counter to flip it. ${speak('Tap a counter to flip it. Find every way to make '+n+'.')}</p>${framesHTML(states,{interactive:true})}<p class="eq-small">${n} = <span class="r-t">${r}</span> + <span class="y-t">${y}</span></p></div>
+        <div class="inp"><div class="bondbox">${bondSVG(n,r,y,null)}</div><button class="btn primary" id="saveWay" style="justify-content:center">Save this way</button><div class="fb" id="fb"></div></div>
+      </div>
+      <div class="found"><h3>Ways to make ${n}: <span class="num">${found.length}</span> of <span class="num">${n+1}</span></h3><div class="chips">${chips.join('')}</div>
+      <p class="note">${complete?`You found them all. Look down the list: when one part goes up by 1, the other part goes down by 1.`:`Tip: flip one counter at a time and save each new way.`}</p></div>`;
+    $$('button.ctr',board).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;cells[i]=cells[i]==='r'?'y':'r';render(i);});
+    $('#minus').onclick=()=>{n=Math.max(2,n-1);cells=Array(n).fill('r');S.exploreN=n;save();render();};
+    $('#plus').onclick=()=>{n=Math.min(S.range,n+1);cells=Array(n).fill('r');S.exploreN=n;save();render();};
+    $('#saveWay').onclick=()=>{
+      const list=S.explore[n]||(S.explore[n]=[]);
+      if(list.includes(r)){render(null,{ok:false,t:`You already found ${r} and ${y}. Flip a counter to find a new way.`});return;}
+      list.push(r);
+      const done=Object.keys(S.explore).filter(k=>S.explore[k].length===+k+1).length;
+      S.stars.explore=Math.max(S.stars.explore||0,Math.min(3,done)); save();
+      const all=list.length===n+1;
+      render(null,{ok:true,t:all?`You found all ${n+1} ways to make ${n}!`:`New way! ${r} and ${y} make ${n}.`});
+      say(all?`You found all the ways to make ${n}!`:`${r} and ${y} make ${n}`);
+    };
+    if(msg){const fb=$('#fb');fb.className='fb '+(msg.ok?'good':'bad');fb.innerHTML=`<div class="fbtext">${msg.t}</div>`;}
+    if(focusI!=null){const b=board.querySelector(`button.ctr[data-i="${focusI}"]`);if(b)b.focus({preventScroll:true});}
+  };
+  render();
+}
+
+/* ---------- stage 2: Fill the Frame ---------- */
+function playMissing(stage){
+  const items=pickFacts(8,([n,a])=>n>=3);
+  round(stage,items,(board,it,done)=>{
+    const {n,a}=it,b=n-a,slots=n>10?20:10;
+    const st=fill=>Array.from({length:slots},(_,k)=>k<a?'r':k<n?(fill?'y':'o'):'');
+    const opts=new Set([b]);
+    shuffle([n,a,b+1,b-1,b+2,b-2,10-a]).forEach(c=>{if(opts.size<4&&c>=0&&c<=S.range&&c!==b)opts.add(c);});
+    const choices=shuffle([...opts]);
+    board.innerHTML=`<div class="split"><div class="vis"><p class="prompt">${a} and <span class="qm">?</span> make ${n} ${speak(`${a} and how many more make ${n}?`)}</p><div id="fr" style="width:100%">${framesHTML(st(false))}</div></div>
+      <div class="inp"><p class="hint-label">How many empty spots?</p><div class="choices">${choices.map(c=>`<button class="choice" data-v="${c}">${c}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div></div></div>`;
+    let answered=false;
+    const pick=v=>{
+      if(answered)return; answered=true;
+      const ok=v===b; recordFact(n,a,ok,null,true);
+      $$('.choice',board).forEach(btn=>{btn.disabled=true;const x=+btn.dataset.v;if(x===b)btn.classList.add('right');else if(x===v)btn.classList.add('wrong');});
+      $('#fr').innerHTML=framesHTML(st(true),{popY:true,numberY:!ok});
+      const line=`${a} and ${b} make ${n}.`;
+      feedback($('#fb'),ok,ok?`Yes! ${line}`:`Count the yellow ones: ${b}. ${line}`,()=>done(ok),1600);
+      say(line);
+    };
+    $$('.choice',board).forEach(btn=>btn.onclick=()=>pick(+btn.dataset.v));
+    keyHandler=e=>{const v=+e.key;if(/^[0-9]$/.test(e.key)&&choices.includes(v))pick(v);};
+  });
+}
+
+/* ---------- stage 3: Bond Puzzles ---------- */
+function playBond(stage){
+  const items=pickFacts(8,([n,a])=>n>=3);
+  round(stage,items,(board,it,done)=>{
+    const {n,a}=it,b=n-a;
+    const missWhole=Math.random()<.3, swap=Math.random()<.5;
+    let p1=a,p2=b,miss='p2';
+    if(missWhole)miss='w'; else if(swap){p1=b;p2=a;miss='p1';}
+    const answer=missWhole?n:b, slots=n>10?20:10;
+    const hintSt=reveal=>Array.from({length:slots},(_,k)=>k<a?'r':k<n?((missWhole||reveal)?'y':'o'):'');
+    const q=missWhole?`What is the whole? ${a} and ${b} make what?`:`What is the missing part? ${a} and what make ${n}?`;
+    board.innerHTML=`<div class="split"><div class="vis"><p class="prompt">${missWhole?'What is the whole?':'What is the missing part?'} ${speak(q)}</p><div class="bondbox" id="bb">${bondSVG(n,p1,p2,miss)}</div><button class="btn ghost" id="hintBtn">Show me with counters</button><div id="hint" hidden style="width:100%"></div></div>
+      <div class="inp"><div class="entry" id="entry">&nbsp;</div>${padHTML()}<div class="fb" id="fb"></div></div></div>`;
+    const t0=performance.now(); let hinted=false;
+    $('#hintBtn').onclick=()=>{hinted=true;const h=$('#hint');h.hidden=false;h.innerHTML=framesHTML(hintSt(false));$('#hintBtn').hidden=true;};
+    bindPad(board,{
+      onChange:v=>{$('#entry').textContent=v||' ';const t=$('#missTxt');if(t)t.textContent=v||'?';},
+      onSubmit:v=>{
+        const ms=performance.now()-t0, ok=+v===answer;
+        recordFact(n,a,ok,ms,hinted);
+        $('#bb').innerHTML=bondSVG(n,p1,p2,miss,true);
+        const h=$('#hint');h.hidden=false;h.innerHTML=framesHTML(hintSt(true),{popY:!missWhole});$('#hintBtn').hidden=true;
+        const line=`${a} and ${b} make ${n}.`;
+        feedback($('#fb'),ok,ok?`Yes! ${line}`:`It's ${answer}. ${line}`,()=>done(ok,{ms}),1500);
+        say(line);
+      }
+    });
+  });
+}
+
+/* ---------- stage 4: Lightning Facts ---------- */
+function playQuick(stage){
+  const items=pickFacts(10);
+  round(stage,items,(board,it,done)=>{
+    const {n,a}=it,b=n-a;
+    const r=Math.random(), B='<span class="blank" id="blank">&nbsp;</span>';
+    let eq,ans=b;
+    if(r<.15){eq=`${a} + ${b} = ${B}`;ans=n;}
+    else if(r<.4)eq=`${a} + ${B} = ${n}`;
+    else if(r<.6)eq=`${B} + ${a} = ${n}`;
+    else if(r<.8)eq=`${n} − ${a} = ${B}`;
+    else eq=`${n} = ${a} + ${B}`;
+    board.innerHTML=`<div class="split"><div class="vis" style="padding-top:20px"><div class="eq" id="eq">${eq}</div><div class="tbar" id="tbar" aria-hidden="true"><span></span></div><p class="tlabel" id="tlabel">&nbsp;</p><div id="pic" style="width:100%"></div></div>
+      <div class="inp">${padHTML()}<div class="fb" id="fb"></div></div></div>`;
+    const t0=performance.now();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const s=$('#tbar span');if(s)s.style.width='100%';}));
+    later(()=>{const tb=$('#tbar');if(tb){tb.classList.add('slow');$('#tlabel').textContent='Take your time.';}},3000);
+    bindPad(board,{
+      onChange:v=>{$('#blank').innerHTML=v||'&nbsp;';},
+      onSubmit:v=>{
+        const ms=performance.now()-t0, ok=+v===ans;
+        recordFact(n,a,ok,ms,false);
+        const bl=$('#blank');bl.textContent=ans;bl.classList.add('filled');
+        const s=$('#tbar span');if(s){s.style.transition='none';s.style.width=getComputedStyle(s).width;}
+        const fast=ok&&ms<3000;
+        if(!ok)$('#pic').innerHTML=framesHTML(Array.from({length:n>10?20:10},(_,k)=>k<a?'r':k<n?'y':''),{sm:true});
+        feedback($('#fb'),ok,fast?'Lightning fast!':ok?'Right! Next time, try to just know it.':`${a} and ${b} make ${n}.`,()=>done(ok,{ms}),fast?800:1300);
+      }
+    });
+  });
+}
+
+/* ---------- stage 5: Make Ten ---------- */
+function playMake10(stage){
+  const items=[],seen=new Set();
+  while(items.length<6){const a=rand(6,9),b=rand(11-a,9),k=a+'+'+b;if(seen.has(k))continue;seen.add(k);items.push({a,b,label:`${a} + ${b} = ${a+b}`});}
+  round(stage,items,(board,it,done)=>{
+    const {a,b}=it,k=10-a,rest=b-k;
+    const st1=Array.from({length:20},(_,i)=>i<10?(i<a?'r':'o'):(i-10<b?'y':''));
+    const st2=Array.from({length:20},(_,i)=>i<10?(i<a?'r':'y'):(i-10<rest?'y':''));
+    const q1=`${a} plus ${b}. How many more does ${a} need to make 10?`;
+    board.innerHTML=`<div class="split"><div class="vis"><div class="eq mid" id="mEq">${a} + ${b} = <span class="blank">?</span></div><div id="fr" style="width:100%">${framesHTML(st1,{sm:true})}</div><p class="chain" id="chain">&nbsp;</p></div>
+      <div class="inp"><p class="prompt sm" id="mQ">How many more does ${a} need to make 10? ${speak(q1)}</p><div class="entry" id="entry">&nbsp;</div>${padHTML()}<div class="fb" id="fb"></div></div></div>`;
+    let step=1,ok1=false;
+    const pad=bindPad(board,{
+      onChange:v=>{$('#entry').textContent=v||' ';},
+      onSubmit:v=>{
+        v=+v;
+        if(step===1){
+          ok1=v===k; recordFact(10,a,ok1,null,true);
+          $('#fr').innerHTML=framesHTML(st2,{sm:true,popRange:[a,10]});
+          $('#chain').innerHTML=`${a} + ${b} = ${a} + <span class="y-t">${k}</span> + ${rest} = <b>10 + ${rest}</b>`;
+          feedback($('#fb'),ok1,ok1?`Yes! Move ${k} over to fill the frame.`:`${a} needs ${k} more to make 10. Watch them move over.`,()=>{
+            step=2; const fb=$('#fb');fb.className='fb';fb.innerHTML='';
+            $('#mQ').innerHTML=`Now: 10 + ${rest} = ? ${speak(`10 plus ${rest} equals what?`)}`;
+            pad.clear(); pad.unlock();
+          },1500);
+          say(`${a} and ${k} make 10`);
+        } else {
+          const ok2=v===a+b;
+          $('#mEq').innerHTML=`${a} + ${b} = <span class="blank filled">${a+b}</span>`;
+          feedback($('#fb'),ok2,ok2?`So ${a} + ${b} = ${a+b}.`:`10 + ${rest} = ${a+b}. So ${a} + ${b} = ${a+b}.`,()=>done(ok1&&ok2),1700);
+          say(`${a} plus ${b} equals ${a+b}`);
+        }
+      }
+    });
+  });
+}
+
+/* ---------- stage 6: Story Bonds ---------- */
+const NAMES=['Sofía','Mateo','Valentina','Luis','Camila','Diego','Ana','José','Isabella','Samuel'];
+const THINGS=[{p:'mangoes',a:'in the basket',b:'on the table'},{p:'shells',a:'in the bucket',b:'on the sand'},{p:'crayons',a:'in the box',b:'on the desk'},{p:'birds',a:'in the tree',b:'on the fence'},{p:'books',a:'on the shelf',b:'in the bag'},{p:'marbles',a:'in the jar',b:'on the rug'}];
+function playStory(stage){
+  const items=pickFacts(6,([n,a])=>a>=2);
+  round(stage,items,(board,it,done)=>{
+    const {n,a}=it,b=n-a,t=rand(0,2),nm=pickOne(NAMES),th=pickOne(THINGS);
+    let text,ans,miss;
+    if(t===0){text=`There are ${n} ${th.p}. ${a} are ${th.a}. The rest are ${th.b}. How many ${th.p} are ${th.b}?`;ans=b;miss='p2';}
+    else if(t===1){text=`${nm} has ${a} ${th.p}. ${nm} gets ${b} more. How many ${th.p} does ${nm} have now?`;ans=n;miss='w';}
+    else {text=`${nm} needs ${n} ${th.p} for a game. ${nm} has ${a}. How many more does ${nm} need?`;ans=b;miss='p2';}
+    board.innerHTML=`<div class="split"><div class="vis"><div class="story">${speak(text)}<p>${text}</p></div><button class="btn ghost" id="drawBtn">Draw it as a bond</button><div id="bb" hidden class="bondbox"></div></div>
+      <div class="inp"><div class="entry" id="entry">&nbsp;</div>${padHTML()}<div class="fb" id="fb"></div></div></div>`;
+    $('#drawBtn').onclick=()=>{const bb=$('#bb');bb.hidden=false;bb.innerHTML=bondSVG(n,a,b,miss);$('#drawBtn').hidden=true;};
+    bindPad(board,{
+      onChange:v=>{$('#entry').textContent=v||' ';},
+      onSubmit:v=>{
+        const ok=+v===ans; recordFact(n,a,ok,null,true);
+        const bb=$('#bb');bb.hidden=false;bb.innerHTML=bondSVG(n,a,b,miss,true);$('#drawBtn').hidden=true;
+        feedback($('#fb'),ok,ok?`Yes! The answer is ${ans}. ${a} and ${b} make ${n}.`:`The answer is ${ans}. ${a} and ${b} make ${n}.`,()=>done(ok),1800);
+      }
+    });
+  });
+}
+
+/* ---------- screens ---------- */
+function renderHome(){
+  const next=STAGES.find(s=>!(S.stars[s.id]>0))||STAGES[3];
+  const st=factStats(), pf=st.fl/st.total*100, pl=st.le/st.total*100;
+  app.innerHTML=`
+  <section class="hello">
+    <div><p class="eyebrow">Bonds to ${S.range}</p><h1>Every number is made of parts.</h1>
+      <p class="lead">Split a number with counters, find the missing part, then use bonds to add fast.</p>
+      <div class="hello-actions"><button class="btn primary" data-stage="${next.id}">Play ${next.name}</button><button class="btn" data-stage="quick">Today's Lightning Facts</button></div></div>
+    <div class="hello-art">${bondSVG(10,7,3,null)}${framesHTML(Array.from({length:10},(_,k)=>k<7?'r':'y'),{sm:true})}</div>
+  </section>
+  <h2 class="sec">The path</h2>
+  <ol class="path">${STAGES.map((s,i)=>`<li><button class="stage${s.id===next.id?' next':''}" data-stage="${s.id}"><span class="sn">${i+1}</span><span class="st"><span class="phase">${s.phase}</span><span class="sname">${s.name}</span><span class="sdesc">${s.desc}</span></span>${starsHTML(S.stars[s.id]||0)}${s.id===next.id?'<span class="badge">Start here</span>':''}</button></li>`).join('')}</ol>
+  <div class="summary"><strong>Fluent facts</strong><span class="num">${st.fl} of ${st.total}</span><div class="meter" role="img" aria-label="${st.fl} fluent, ${st.le} learning, ${st.ne} new"><i class="m-f" style="width:${pf}%"></i><i class="m-l" style="width:${pl}%"></i></div><button class="btn" data-nav="map">See the map</button></div>`;
+}
+function renderMap(){
+  const st=factStats(), R=S.range;
+  const starTotal=STAGES.reduce((s,x)=>s+(S.stars[x.id]||0),0);
+  let rows='';
+  for(let n=2;n<=R;n++){
+    let c='';for(let a=1;a<n;a++){const s=status(n,a);c+=`<span class="mc ${s}" title="${a} and ${n-a} make ${n}: ${s==='fluent'?'fluent':s==='learning'?'still learning':'not tried yet'}">${a}</span>`;}
+    rows+=`<div class="mrow"><span class="mlabel">make ${n}</span>${c}</div>`;
+  }
+  const names=Object.fromEntries(STAGES.map(s=>[s.id,s.name]));
+  const log=S.log.slice(0,8);
+  app.innerHTML=`<section class="page">
+    <div><p class="eyebrow">Progress on this device</p><h1>Bond map</h1></div>
+    <div class="stats"><div class="stat"><b>${st.fl}</b><span>Fluent facts</span></div><div class="stat"><b>${st.le}</b><span>Still learning</span></div><div class="stat"><b>${st.ne}</b><span>Not tried yet</span></div><div class="stat"><b>${starTotal}<span class="num" style="font-size:1rem"> / 18</span></b><span>Stars earned</span></div></div>
+    <div class="legend"><span><i class="new"></i>Not tried</span><span><i class="learning"></i>Learning</span><span><i class="fluent"></i>Fluent: 3 right in a row, each under 3 s, no hint</span></div>
+    <p class="note">Each square is a known part. In the row "make 10", the square 7 means "7 and what make 10?"</p>
+    <div class="gridwrap"><div class="mgrid">${rows}</div></div>
+    <div><h2 style="font-size:1.25rem;margin-bottom:8px">Recent rounds</h2>${log.length?`<div class="tablewrap" style="max-width:none"><table><thead><tr><th>When</th><th>Stage</th><th>Score</th></tr></thead><tbody>${log.map(l=>`<tr><td>${new Date(l.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${names[l.stage]||l.stage}</td><td class="num">${l.score} / ${l.total}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No rounds yet. Play a stage and your rounds show up here.</p>'}</div>
+    <div id="resetArea"><button class="btn" id="resetBtn">Reset progress</button></div>
+  </section>`;
+  $('#resetBtn').onclick=()=>{
+    $('#resetArea').innerHTML=`<div class="confirm"><span>This clears all stars and facts saved on this device.</span><button class="btn primary" id="yesReset">Yes, reset</button><button class="btn" id="noReset">Keep my progress</button></div>`;
+    $('#yesReset').onclick=()=>{const r=S.range;S=fresh();S.range=r;save();renderMap();};
+    $('#noReset').onclick=renderMap;
+  };
+}
+function renderGrown(){
+  const rows=[
+    ['Early number sense, especially addition and subtraction combinations, strongly predicts math achievement through grade 3.','Daily short rounds aim for durable fluency, and the app tracks it fact by fact.','All stages'],
+    ['Concrete part-whole models before symbols.','Ten-frames with two-colour counters come first. Numbers alone come later.','Build It, Fill the Frame'],
+    ['Teach decomposition, not just equations.','Children find every way to split a number, then solve missing-part puzzles.','Build It, Bond Puzzles'],
+    ['Move children from counting to retrieval.','Answers are timed quietly. A fact is fluent after 3 correct answers in a row, each under 3 seconds, with no picture hint.','Lightning Facts'],
+    ['Brief daily practice supports retrieval.','10 facts, about 2 minutes. The app picks facts still being learned and brings back known facts for review.','Lightning Facts'],
+    ['"Make ten" is a core strategy.','9 + 6 becomes 9 + 1 + 5. Counters move to fill the first ten-frame.','Make Ten'],
+    ['Number combinations support story-problem performance.','Short stories with part-part-whole structure, with a bond diagram to draw.','Story Bonds'],
+    ['Understanding over rote memorization.','A wrong answer shows the picture and the full bond, never just a red X.','All stages']
+  ];
+  app.innerHTML=`<section class="page">
+    <div><p class="eyebrow">For teachers and parents</p><h1>How Bond Builders follows the research</h1></div>
+    <div class="tablewrap" style="max-width:none"><table class="research"><thead><tr><th>Research finding</th><th>What the app does</th><th>Where</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
+    <div class="prose">
+      <h2>A good daily routine (5 to 10 minutes)</h2>
+      <ul><li>One round of Lightning Facts every day.</li><li>One other stage, starting where the home screen says "Start here".</li><li>Use Bonds to 10 until most of the map is green, then switch to Bonds to 20.</li></ul>
+      <h2>What the progress map shows</h2>
+      <p>Each square is one fact, such as "7 and what make 10?". Green means fluent. Yellow means the child has tried it but still counts or misses it. A miss turns a fluent fact back to learning, so the map shows what the child knows now.</p>
+      <p class="note">Progress is saved in this browser only. Each device keeps its own progress.</p>
+    </div>
+  </section>`;
+}
+
+/* ---------- navigation ---------- */
+function syncNav(){
+  $$('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.range===S.range)));
+  $$('.navbtn').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===current?'page':'false'));
+}
+function go(view,arg){
+  clearT(); keyHandler=null; try{speechSynthesis.cancel();}catch(e){}
+  current=view==='play'?'home':view; syncNav();
+  if(view==='home')renderHome();
+  else if(view==='map')renderMap();
+  else if(view==='grownups')renderGrown();
+  else {
+    const st=STAGES.find(s=>s.id===arg);
+    ({explore:playExplore,missing:playMissing,bond:playBond,quick:playQuick,make10:playMake10,story:playStory})[arg](st);
+  }
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const sp=t.closest('.speak'); if(sp){say(sp.dataset.say);return;}
+  const s=t.closest('[data-stage]'); if(s){go('play',s.dataset.stage);return;}
+  if(t.closest('[data-nav-home]')){go('home');return;}
+  const nv=t.closest('[data-nav]'); if(nv){go(nv.dataset.nav);return;}
+  const rg=t.closest('[data-range]'); if(rg){S.range=+rg.dataset.range;if(S.exploreN>S.range)S.exploreN=S.range;save();go(current==='map'?'map':current==='grownups'?'grownups':'home');}
+});
+syncNav(); go('home');
+})();
+</script>
+</body>
+</html>
