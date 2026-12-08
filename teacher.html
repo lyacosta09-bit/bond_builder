@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bond Builders Teacher</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cline x1='20' y1='9' x2='9' y2='25' stroke='%2317243F' stroke-width='2.5'/%3E%3Cline x1='20' y1='9' x2='31' y2='25' stroke='%2317243F' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='9' r='7.5' fill='white' stroke='%2317243F' stroke-width='2.5'/%3E%3Ccircle cx='9' cy='25' r='7' fill='%23DE3E44'/%3E%3Ccircle cx='31' cy='25' r='7' fill='%23F2AE1C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ABeeZee&family=Andika:wght@400;700&display=swap">
+<style>
+/* Layout: teacher console. Header, class list, then a class view with three tabs: Dashboard (summary tiles + student table + detail), Login cards (printable), Manage (PINs and roster). */
+:root{
+  --bg:#E9F2F4; --surface:#FFFFFF; --surface-2:#F3F8F9; --off:#E3ECF0;
+  --ink:#17243F; --muted:#566682; --line:#CFDEE3;
+  --red:#DE3E44; --red-soft:#FBE1E2; --yellow:#F2AE1C; --yellow-soft:#FDF0CF;
+  --accent:#2453C9; --accent-soft:#DFE8FB; --accent-ink:#FFFFFF;
+  --good:#17803D; --good-soft:#DDF3E4; --warn:#9A5B00; --warn-soft:#FFF1D6;
+  --num:'ABeeZee', Verdana, serif; --ui:'Andika', Verdana, serif; --r:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1523; --surface:#172135; --surface-2:#1D2940; --off:#121B2B;
+    --ink:#EAF0FA; --muted:#A2B0C8; --line:#2B3954;
+    --red:#F0565B; --red-soft:#3F1D24; --yellow:#F5BE3C; --yellow-soft:#3D3115;
+    --accent:#7A9CFF; --accent-soft:#1E2C52; --accent-ink:#0B1326;
+    --good:#4CD483; --good-soft:#15342A; --warn:#F2B04E; --warn-soft:#3A2A12;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 48px}
+h1,h2,h3{font-family:var(--num);font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--num);font-size:1.3rem}
+.brand small{font-family:var(--ui);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px}
+.userbox{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+.btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{padding:4px 12px;font-size:.88rem}
+.btn.danger{border-color:var(--warn);color:var(--warn)}
+.btn[disabled]{opacity:.5;cursor:default}
+.panel{background:var(--surface);border-radius:20px;padding:24px;display:grid;gap:16px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;font-weight:700;color:var(--accent)}
+.lead{color:var(--muted);max-width:62ch}
+.note{color:var(--muted);font-size:.92rem}
+.err{color:var(--warn);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.classlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.classcard{background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;cursor:pointer;display:grid;gap:4px}
+.classcard:hover{border-color:var(--accent)}
+.classcard b{font-family:var(--num);font-weight:400;font-size:1.25rem}
+.code{font-family:var(--num);letter-spacing:.12em}
+label{font-weight:700;font-size:.9rem;display:grid;gap:4px}
+input[type=text]{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-2);width:100%}
+input[type=text]:focus{border-color:var(--accent);outline:none}
+.namegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 14px}
+.namegrid label{grid-template-columns:2.2em 1fr;align-items:center;font-weight:400;color:var(--muted)}
+.progressbar{height:10px;background:var(--off);border-radius:999px;overflow:hidden}
+.progressbar span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.classhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.classhead h1{font-size:1.9rem}
+.linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface-2);border-radius:10px;padding:6px 6px 6px 12px;font-size:.9rem;max-width:100%}
+.linkbox code{overflow-wrap:anywhere;min-width:0}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.tab{border:0;background:none;padding:10px 14px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:var(--surface-2);border-radius:var(--r);padding:14px}
+.tile b{display:block;font-family:var(--num);font-weight:400;font-size:1.9rem;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:.88rem}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+tbody tr.student{cursor:pointer}
+tbody tr.student:hover{background:var(--surface-2)}
+tbody tr.open{background:var(--accent-soft)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.who{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.avatar{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-family:var(--num);color:#17243F;flex:none}
+.stagecells{display:flex;gap:3px}
+.sc{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:.72rem;font-family:var(--num);background:var(--off);color:var(--muted)}
+.sc.s1{background:var(--yellow-soft);color:var(--ink)} .sc.s2{background:var(--yellow);color:#17243F} .sc.s3{background:var(--good);color:var(--surface)}
+.bar{display:flex;align-items:center;gap:8px;min-width:150px}
+.bar .track{flex:1;height:10px;border-radius:999px;background:var(--off);overflow:hidden;display:flex}
+.bar .f{background:var(--good)} .bar .l{background:var(--yellow)}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap;background:var(--warn-soft);color:var(--warn);margin:1px 2px 1px 0}
+.chip.ok{background:var(--good-soft);color:var(--good)}
+.chip.idle{background:var(--off);color:var(--muted)}
+.detail td{background:var(--surface-2);padding:18px}
+.detailgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.mgrid{display:grid;gap:4px;min-width:max-content}
+.mrow{display:flex;gap:4px;align-items:center}
+.mlabel{width:64px;font-family:var(--num);color:var(--muted);font-size:.85rem}
+.mc{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-family:var(--num);font-size:.8rem}
+.mc.new,.legend .new{background:var(--off);color:var(--muted)}
+.mc.learning,.legend .learning{background:var(--yellow-soft);box-shadow:inset 0 0 0 2px var(--yellow)}
+.mc.fluent,.legend .fluent{background:var(--good);color:var(--surface)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{border:2px dashed var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;background:var(--surface);break-inside:avoid;page-break-inside:avoid}
+.card .cname{font-family:var(--num);font-size:1.6rem;grid-column:1}
+.card .cbrand{font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.card .qr{grid-column:2;grid-row:1/span 4;width:104px;height:104px;background:#fff;padding:4px;border-radius:8px}
+.card .qr img,.card .qr canvas{width:96px!important;height:96px!important}
+.card .kv{display:grid;grid-template-columns:7.5em 1fr;gap:10px;align-items:center}
+.card .kv span{font-size:.78rem;line-height:1.25;color:var(--muted)}
+.card .kv b{font-family:var(--num);font-weight:400;font-size:1.5rem;letter-spacing:.14em}
+.card .url{grid-column:1/-1;font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}
+.pinmask{font-family:var(--num);letter-spacing:.14em}
+.confirmline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--warn-soft);padding:8px 10px;border-radius:10px;font-size:.9rem}
+.center{display:grid;justify-items:center;text-align:center;gap:14px;padding:40px 24px}
+@media (max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:1fr}}
+@media (max-width:520px){.panel{padding:16px}}
+@media print{
+  body{background:#fff;color:#000}
+  .top,.tabs,.classhead,.noprint,.panel>*:not(#tabBody){display:none!important}
+  .wrap,.panel{padding:0;background:#fff}
+  #tabBody>*:not(.cards){display:none!important}
+  .cards{grid-template-columns:1fr 1fr;gap:10px}
+  .card{border-color:#999;color:#000;background:#fff}
+  .card .kv span,.card .url{color:#333}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true"><line x1="20" y1="9" x2="9" y2="25" stroke="currentColor" stroke-width="2.5"/><line x1="20" y1="9" x2="31" y2="25" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="9" r="7.5" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/><circle cx="9" cy="25" r="7" fill="var(--red)"/><circle cx="31" cy="25" r="7" fill="var(--yellow)"/></svg>Bond Builders <small>Teacher</small></div>
+    <div class="userbox" id="userbox"></div>
+  </header>
+  <main id="main" aria-live="polite"><div class="panel center"><p class="lead">Loading…</p></div></main>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+const CFG=window.BB_FIREBASE_CONFIG||{};
+const FB_VER='10.12.2';
+const configured=!!(CFG.apiKey&&!/PASTE/i.test(CFG.apiKey));
+const emailFor=(code,id)=>`${code.toLowerCase()}-${id}@bondbuilders.example.com`;
+const pwFor=(code,pin)=>`bb-${code}-${pin}`;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const main=$('#main');
+const STAGES=[['explore','Build It'],['missing','Fill the Frame'],['bond','Bond Puzzles'],['quick','Lightning Facts'],['make10','Make Ten'],['story','Story Bonds']];
+const STAGE_NAME=Object.fromEntries(STAGES);
+const AV=['var(--red)','var(--yellow)','var(--accent)','var(--good)'];
+const avatar=(n,i)=>`<span class="avatar" style="background:${AV[i%AV.length]}">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
+const DAY=864e5;
+
+let FB,auth,db,sec=null,user=null;
+let classes=[], code=null, cls=null, pins={}, prog={}, unsubs=[], tab='dash', openUid=null, showPins=false, mapRange=10;
+
+async function init(){
+  if(!configured){
+    main.innerHTML=`<div class="panel center"><h1>Firebase is not set up yet</h1><p class="lead">Open <b>firebase-config.js</b> and paste your Firebase project settings. The setup guide (README) explains each step.</p></div>`;
+    return;
+  }
+  try{
+    const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [a,au,fs]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    FB={app:a,auth:au,fs};
+    const app=a.initializeApp(CFG); auth=au.getAuth(app); db=fs.getFirestore(app);
+  }catch(e){
+    main.innerHTML=`<div class="panel center"><h1>Could not load Firebase</h1><p class="lead">Check the internet connection and reload the page.</p></div>`;return;
+  }
+  FB.auth.onAuthStateChanged(auth,async u=>{
+    user=u; renderUser();
+    if(!u||u.isAnonymous){stopListening();return renderSignIn();}
+    await loadClasses(); renderClasses();
+  });
+}
+function secondary(){
+  if(!sec){
+    const a=FB.app.initializeApp(CFG,'bb-secondary');
+    sec={auth:FB.auth.initializeAuth(a,{persistence:FB.auth.inMemoryPersistence}),db:FB.fs.getFirestore(a)};
+  }
+  return sec;
+}
+const F=()=>FB.fs;
+const classRef=c=>F().doc(db,'classes',c);
+const pinsRef=c=>F().doc(db,'classes',c,'private','pins');
+const progRef=uid=>F().doc(db,'progress',uid);
+
+function renderUser(){
+  const b=$('#userbox');
+  if(!user||user.isAnonymous){b.innerHTML='';return;}
+  b.innerHTML=`<span>${esc(user.email||user.displayName||'')}</span><a class="btn small" href="index.html">Student app</a><button class="btn small" id="soBtn">Sign out</button>`;
+  $('#soBtn').onclick=()=>FB.auth.signOut(auth);
+}
+function renderSignIn(){
+  main.innerHTML=`<div class="panel center"><p class="eyebrow">For teachers</p><h1>Sign in to manage your class</h1><p class="lead">Create student accounts, print login cards and see each child's progress.</p><button class="btn primary" id="gBtn">Sign in with Google</button><p class="err" id="sErr"></p></div>`;
+  $('#gBtn').onclick=async()=>{
+    try{await FB.auth.signInWithPopup(auth,new FB.auth.GoogleAuthProvider());}
+    catch(e){$('#sErr').textContent=e.code==='auth/unauthorized-domain'?'This website is not on the Firebase list of authorized domains yet. See step 4 of the setup guide.':'Sign-in did not finish. Try again.';}
+  };
+}
+
+/* ---------- classes ---------- */
+async function loadClasses(){
+  const q=F().query(F().collection(db,'classes'),F().where('teacherUid','==',user.uid));
+  const snap=await F().getDocs(q);
+  classes=snap.docs.map(d=>Object.assign({code:d.id},d.data())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+}
+function renderClasses(){
+  stopListening(); code=null;
+  main.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><div><p class="eyebrow">Your classes</p><h1>Classes</h1></div><button class="btn primary" id="newBtn">New class</button></div>
+    ${classes.length?`<div class="classlist">${classes.map(c=>`<button class="classcard" data-code="${esc(c.code)}"><b>${esc(c.name)}</b><span class="note">Code <span class="code">${esc(c.code)}</span> · ${(c.roster||[]).length} students</span></button>`).join('')}</div>`
+    :`<p class="lead">You have no classes yet. Create one to make student accounts and login cards.</p>`}</div>`;
+  $('#newBtn').onclick=renderNew;
+  $$('.classcard').forEach(b=>b.onclick=()=>openClass(b.dataset.code));
+}
+function renderNew(){
+  const rows=Array.from({length:16},(_,i)=>`<label><span class="num">${i+1}</span><input type="text" id="nm${i}" maxlength="24" placeholder="First name and initial" autocomplete="off"></label>`).join('');
+  main.innerHTML=`<div class="panel"><div><p class="eyebrow">New class</p><h1>Create a class</h1></div>
+    <label style="max-width:420px">Class name<input type="text" id="cName" maxlength="40" placeholder="Grade 1 Math, Ms. Acosta"></label>
+    <div><p style="font-weight:700">Students</p><p class="note">Use a first name and last initial, like "Ana P." Names appear on the student sign-in screen. Empty rows are skipped, and you can add more students later.</p></div>
+    <div class="namegrid">${rows}</div>
+    <div class="row"><button class="btn primary" id="createBtn">Create class and accounts</button><button class="btn" id="cancelBtn">Cancel</button></div>
+    <div id="createStatus" hidden><div class="progressbar"><span id="pbar"></span></div><p class="note" id="ptext"></p></div><p class="err" id="cErr"></p></div>`;
+  $('#cancelBtn').onclick=renderClasses;
+  $('#createBtn').onclick=async()=>{
+    const name=$('#cName').value.trim(), names=Array.from({length:16},(_,i)=>$('#nm'+i).value.trim()).filter(Boolean);
+    if(!name){$('#cErr').textContent='Give the class a name.';return;}
+    if(!names.length){$('#cErr').textContent='Add at least one student.';return;}
+    $('#cErr').textContent=''; $('#createBtn').disabled=true; $('#cancelBtn').disabled=true; $('#createStatus').hidden=false;
+    try{
+      const c=await newCode();
+      $('#ptext').textContent='Creating the class…';
+      await F().setDoc(classRef(c),{name,teacherUid:user.uid,teacherEmail:user.email||'',roster:[],createdAt:Date.now()});
+      await F().setDoc(pinsRef(c),{pins:{}});
+      for(let i=0;i<names.length;i++){
+        $('#ptext').textContent=`Creating account ${i+1} of ${names.length}: ${names[i]}`;
+        await addStudent(c,names[i]);
+        $('#pbar').style.width=((i+1)/names.length*100)+'%';
+      }
+      await loadClasses(); tab='cards'; openClass(c);
+    }catch(e){console.error(e);$('#cErr').textContent='Something went wrong: '+(e.code||e.message)+'. Open the class from the list and add any missing students.';$('#cancelBtn').disabled=false;await loadClasses();}
+  };
+}
+async function newCode(){
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  for(let t=0;t<20;t++){
+    let c='';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];
+    const s=await F().getDoc(classRef(c)); if(!s.exists())return c;
+  }
+  throw new Error('Could not make a class code');
+}
+function newPin(){let p;do{p=String(Math.floor(Math.random()*10000)).padStart(4,'0');}while(/^(\d)\1{3}$/.test(p)||['1234','4321','0123'].includes(p));return p;}
+async function addStudent(c,name){
+  const snap=await F().getDoc(classRef(c)), data=snap.data(), roster=data.roster||[];
+  const next=roster.reduce((m,s)=>Math.max(m,parseInt(s.id.slice(1),10)||0),0)+1;
+  const id='s'+String(next).padStart(2,'0'), pin=newPin(), s=secondary();
+  const cred=await FB.auth.createUserWithEmailAndPassword(s.auth,emailFor(c,id),pwFor(c,pin));
+  const uid=cred.user.uid;
+  await F().setDoc(F().doc(s.db,'progress',uid),{classCode:c,studentId:id,name,state:null,resetAt:0,updatedAt:0});
+  await FB.auth.signOut(s.auth);
+  await F().updateDoc(pinsRef(c),{['pins.'+id]:pin});
+  await F().updateDoc(classRef(c),{roster:roster.concat([{id,name,uid}])});
+}
+
+/* ---------- one class ---------- */
+function stopListening(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];}
+async function openClass(c){
+  stopListening(); code=c; cls=null; prog={}; openUid=null;
+  main.innerHTML=`<div class="panel center"><p class="lead">Loading class…</p></div>`;
+  try{const p=await F().getDoc(pinsRef(c));pins=p.exists()?(p.data().pins||{}):{};}catch(e){pins={};}
+  let lastUids='';
+  unsubs.push(F().onSnapshot(classRef(c),snap=>{
+    if(!snap.exists()){renderClasses();return;}
+    cls=snap.data();
+    const uids=(cls.roster||[]).map(s=>s.uid).join(',');
+    if(uids!==lastUids){
+      lastUids=uids;
+      unsubs.splice(1).forEach(u=>{try{u();}catch(e){}});
+      (cls.roster||[]).forEach(s=>unsubs.push(F().onSnapshot(progRef(s.uid),d=>{prog[s.uid]=d.exists()?d.data():null;scheduleRender();},()=>{})));
+    }
+    scheduleRender();
+  }));
+}
+let rT=null; function scheduleRender(){clearTimeout(rT);rT=setTimeout(()=>{if(document.querySelector('.confirmline'))return scheduleRender();renderClass();},60);}
+function studentLink(id){const u=new URL('index.html',location.href);u.search=`?class=${code}`+(id?`&s=${id}`:'');u.hash='';return u.href;}
+function renderClass(){
+  if(!cls)return;
+  const keepScroll=window.scrollY, focusId=document.activeElement&&document.activeElement.id, addVal=$('#addName')?$('#addName').value:'';
+  const link=studentLink();
+  main.innerHTML=`<div class="panel">
+    <div class="classhead"><div><button class="btn small noprint" id="backBtn">← All classes</button><h1 style="margin-top:10px">${esc(cls.name)}</h1><p class="note">Class code <b class="code">${esc(code)}</b> · ${(cls.roster||[]).length} students</p></div>
+      <div class="linkbox"><code>${esc(link)}</code><button class="btn small" id="copyBtn">Copy link</button></div></div>
+    <div class="tabs" role="tablist">${[['dash','Dashboard'],['cards','Login cards'],['manage','Manage students']].map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
+    <div id="tabBody">${tab==='dash'?dashHTML():tab==='cards'?cardsHTML():manageHTML()}</div></div>`;
+  $('#backBtn').onclick=async()=>{await loadClasses();renderClasses();};
+  $('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#copyBtn').textContent='Copied';}catch(e){}};
+  $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderClass();});
+  if(tab==='dash')bindDash(); else if(tab==='cards')bindCards(); else bindManage();
+  window.scrollTo(0,keepScroll);
+  if(addVal&&$('#addName'))$('#addName').value=addVal;
+  if(focusId&&document.getElementById(focusId))document.getElementById(focusId).focus({preventScroll:true});
+}
+
+/* stats from a student's saved state */
+function statsFor(p){
+  const st=p&&p.state; const out={fl10:0,le10:0,fl20:0,stars:{},roundsWeek:0,minWeek:0,roundsToday:0,last:p&&p.updatedAt||0,needs:[],started:!!st};
+  if(!st)return out;
+  const facts=st.facts||{}, now=Date.now(), today=new Date();today.setHours(0,0,0,0);
+  for(let n=2;n<=20;n++)for(let a=1;a<n;a++){const f=facts[n+'|'+a];if(!f)continue;if(f.mastered){out.fl20++;if(n<=10)out.fl10++;}else if(n<=10)out.le10++;}
+  out.stars=st.stars||{};
+  (st.log||[]).forEach(l=>{if(l.t>now-7*DAY){out.roundsWeek++;out.minWeek+=(l.dur||0)/60000;}if(l.t>=today.getTime())out.roundsToday++;});
+  out.needs=Object.entries(facts).filter(([k,f])=>!f.mastered&&f.seen>=2).map(([k,f])=>{const [n,a]=k.split('|').map(Number);return {n,a,miss:f.seen-f.right,seen:f.seen,acc:f.right/f.seen};})
+    .sort((x,y)=>x.acc-y.acc||y.seen-x.seen).slice(0,3);
+  return out;
+}
+function ago(t){
+  if(!t)return 'Not yet';
+  const d=Date.now()-t;
+  if(d<60e3)return 'Just now'; if(d<3600e3)return Math.round(d/60e3)+' min ago';
+  if(d<DAY)return Math.round(d/3600e3)+' h ago'; if(d<7*DAY)return Math.round(d/DAY)+' d ago';
+  return new Date(t).toLocaleDateString();
+}
+function dashHTML(){
+  const roster=cls.roster||[];
+  if(!roster.length)return `<p class="lead">No students yet. Add them on the Manage students tab.</p>`;
+  const S=roster.map(s=>statsFor(prog[s.uid]));
+  const now=Date.now(), today=new Date();today.setHours(0,0,0,0);
+  const activeToday=S.filter(x=>x.last>=today.getTime()).length;
+  const avg=Math.round(S.reduce((a,x)=>a+x.fl10,0)/S.length);
+  const rounds=S.reduce((a,x)=>a+x.roundsWeek,0);
+  const notStarted=S.filter(x=>!x.started).length;
+  const rows=roster.map((s,i)=>{
+    const x=S[i], pf=x.fl10/45*100, pl=x.le10/45*100;
+    const row=`<tr class="student${openUid===s.uid?' open':''}" data-uid="${esc(s.uid)}" tabindex="0" aria-expanded="${openUid===s.uid}">
+      <td><span class="who">${avatar(s.name,i)}${esc(s.name)}</span></td>
+      <td>${x.last&&x.last>=today.getTime()?`<span class="chip ok">${ago(x.last)}</span>`:`<span class="chip idle">${ago(x.last)}</span>`}</td>
+      <td><span class="stagecells">${STAGES.map(([id,nm],k)=>{const v=x.stars[id]||0;return `<span class="sc s${v}" title="${nm}: ${v} of 3 stars">${k+1}</span>`;}).join('')}</span></td>
+      <td><span class="bar"><span class="track"><i class="f" style="width:${pf}%"></i><i class="l" style="width:${pl}%"></i></span><span class="num">${x.fl10}/45</span></span></td>
+      <td class="num">${x.fl20}</td>
+      <td class="num">${x.roundsWeek} <span class="note">(${Math.round(x.minWeek)} min)</span></td>
+      <td>${x.needs.length?x.needs.map(f=>`<span class="chip">${f.a} + ${f.n-f.a} = ${f.n}</span>`).join(''):'<span class="note">—</span>'}</td></tr>`;
+    return row+(openUid===s.uid?`<tr class="detail"><td colspan="7">${detailHTML(s,prog[s.uid])}</td></tr>`:'');
+  }).join('');
+  return `<div style="display:grid;gap:16px;margin-top:6px">
+    <div class="tiles"><div class="tile"><b>${activeToday} / ${roster.length}</b><span>Practised today</span></div><div class="tile"><b>${avg} / 45</b><span>Average fluent bonds to 10</span></div><div class="tile"><b>${rounds}</b><span>Rounds played this week</span></div><div class="tile"><b>${notStarted}</b><span>Not started yet</span></div></div>
+    <div class="legend"><span><i class="fluent"></i>Fluent: 3 correct in a row, each under 3 seconds, no hint</span><span><i class="learning"></i>Learning</span><span>Stage squares 1–6: darker means more stars</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Student</th><th>Last active</th><th>Stages</th><th>Fluent bonds to 10</th><th>Fluent to 20</th><th>This week</th><th>Needs practice</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="note">Updates live while students play. Select a student to see their full bond map.</p></div>`;
+}
+function detailHTML(s,p){
+  const st=p&&p.state;
+  if(!st)return `<p class="note">${esc(s.name)} has not played yet.</p>`;
+  const facts=st.facts||{};
+  let rows='';
+  for(let n=2;n<=mapRange;n++){
+    let c='';for(let a=1;a<n;a++){const f=facts[n+'|'+a];const k=!f?'new':f.mastered?'fluent':'learning';c+=`<span class="mc ${k}" title="${a} and ${n-a} make ${n}${f?`: ${f.right} of ${f.seen} right`:''}">${a}</span>`;}
+    rows+=`<div class="mrow"><span class="mlabel">make ${n}</span>${c}</div>`;
+  }
+  const log=(st.log||[]).slice(0,8);
+  return `<div class="detailgrid"><div style="display:grid;gap:10px;min-width:0"><div class="row" style="justify-content:space-between"><h3>${esc(s.name)}: bond map</h3><span class="row"><button class="btn small" data-range="10" ${mapRange===10?'disabled':''}>To 10</button><button class="btn small" data-range="20" ${mapRange===20?'disabled':''}>To 20</button></span></div>
+    <div class="tablewrap"><div class="mgrid">${rows}</div></div></div>
+    <div style="display:grid;gap:10px;align-content:start;min-width:0"><h3>Recent rounds</h3>${log.length?`<table><tbody>${log.map(l=>`<tr><td>${new Date(l.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${STAGE_NAME[l.stage]||l.stage}</td><td class="num">${l.score}/${l.total}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No rounds finished yet.</p>'}</div></div>`;
+}
+function bindDash(){
+  $$('tr.student').forEach(r=>{const tog=()=>{openUid=openUid===r.dataset.uid?null:r.dataset.uid;renderClass();};r.onclick=tog;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}};});
+  $$('[data-range]').forEach(b=>b.onclick=e=>{e.stopPropagation();mapRange=+b.dataset.range;renderClass();});
+}
+function cardsHTML(){
+  const roster=cls.roster||[];
+  return `<div style="display:grid;gap:14px;margin-top:6px"><div class="row noprint"><button class="btn primary" id="printBtn">Print login cards</button><p class="note">Students scan the QR code, or open the link and type the class code. Then they tap their name and type their secret number.</p></div>
+    <div class="cards">${roster.map(s=>`<div class="card"><span class="cbrand">Bond Builders</span><span class="cname">${esc(s.name)}</span>
+      <div class="kv"><span>Class code<br>Código</span><b>${esc(code)}</b></div>
+      <div class="kv"><span>Secret number<br>Número secreto</span><b>${esc(pins[s.id]||'????')}</b></div>
+      <div class="qr" data-qr="${esc(studentLink(s.id))}" aria-label="QR code for ${esc(s.name)}"></div>
+      <span class="url">${esc(studentLink())}</span></div>`).join('')}</div></div>`;
+}
+function bindCards(){
+  $('#printBtn').onclick=()=>window.print();
+  $$('.qr').forEach(el=>{try{if(window.QRCode)new QRCode(el,{text:el.dataset.qr,width:96,height:96,correctLevel:QRCode.CorrectLevel.M});}catch(e){}});
+}
+function manageHTML(){
+  const roster=cls.roster||[];
+  return `<div style="display:grid;gap:16px;margin-top:6px">
+    <div class="row"><button class="btn small" id="pinToggle">${showPins?'Hide secret numbers':'Show secret numbers'}</button><span class="note">"New number" gives a student a new secret number. "Reset progress" clears their stars and facts.</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Student</th><th>Secret number</th><th>Actions</th></tr></thead><tbody>
+    ${roster.map((s,i)=>`<tr><td><span class="who">${avatar(s.name,i)}${esc(s.name)}</span></td><td class="pinmask">${showPins?esc(pins[s.id]||'?'):'••••'}</td>
+      <td id="act-${esc(s.id)}"><span class="row"><button class="btn small" data-act="pin" data-id="${esc(s.id)}">New number</button><button class="btn small" data-act="reset" data-id="${esc(s.id)}">Reset progress</button><button class="btn small danger" data-act="remove" data-id="${esc(s.id)}">Remove</button></span></td></tr>`).join('')}
+    </tbody></table></div>
+    <form id="addForm" class="row"><label style="flex:1 1 240px">Add a student<input type="text" id="addName" maxlength="24" placeholder="First name and initial" autocomplete="off"></label><button class="btn primary" type="submit" style="align-self:flex-end">Add student</button></form>
+    <p class="note" id="mStatus" aria-live="polite"></p></div>`;
+}
+function bindManage(){
+  $('#pinToggle').onclick=()=>{showPins=!showPins;renderClass();};
+  $('#addForm').onsubmit=async e=>{
+    e.preventDefault(); const n=$('#addName').value.trim(); if(!n)return;
+    status(`Adding ${n}…`);
+    try{await addStudent(code,n);const p=await F().getDoc(pinsRef(code));pins=p.data().pins||{};status(`${n} was added. Print a login card from the Login cards tab.`);}
+    catch(err){console.error(err);status('Could not add the student: '+(err.code||err.message));}
+  };
+  $$('[data-act]').forEach(b=>b.onclick=()=>{
+    const s=(cls.roster||[]).find(x=>x.id===b.dataset.id), act=b.dataset.act, cell=$('#act-'+s.id);
+    const q={pin:`Give ${esc(s.name)} a new secret number?`,reset:`Clear all of ${esc(s.name)}'s progress? This cannot be undone.`,remove:`Remove ${esc(s.name)} and delete their account and progress?`}[act];
+    cell.innerHTML=`<span class="confirmline">${q}<button class="btn small primary" id="yes">Yes</button><button class="btn small" id="no">Cancel</button></span>`;
+    $('#no').onclick=renderClass;
+    $('#yes').onclick=async()=>{
+      cell.innerHTML='<span class="note">Working…</span>';
+      try{
+        if(act==='pin')await changePin(s); else if(act==='reset')await resetProgress(s); else await removeStudent(s);
+        status(act==='pin'?`${s.name} has a new secret number. Print a new login card.`:act==='reset'?`${s.name}'s progress was cleared.`:`${s.name} was removed.`);
+      }catch(err){console.error(err);status('That did not work: '+(err.code||err.message));}
+      renderClass();
+    };
+  });
+}
+function status(t){const el=$('#mStatus');if(el)el.textContent=t;}
+async function signInAs(s){const S2=secondary();return (await FB.auth.signInWithEmailAndPassword(S2.auth,emailFor(code,s.id),pwFor(code,pins[s.id]))).user;}
+async function changePin(s){
+  const u=await signInAs(s), p=newPin();
+  await FB.auth.updatePassword(u,pwFor(code,p));
+  await FB.auth.signOut(secondary().auth);
+  await F().updateDoc(pinsRef(code),{['pins.'+s.id]:p}); pins[s.id]=p;
+}
+async function resetProgress(s){await F().updateDoc(progRef(s.uid),{state:null,resetAt:Date.now()});}
+async function removeStudent(s){
+  try{const u=await signInAs(s);await FB.auth.deleteUser(u);}catch(e){console.warn('Account could not be deleted',e);}
+  try{await F().deleteDoc(progRef(s.uid));}catch(e){console.warn(e);}
+  const snap=await F().getDoc(classRef(code));
+  await F().updateDoc(classRef(code),{roster:(snap.data().roster||[]).filter(x=>x.id!==s.id)});
+  await F().updateDoc(pinsRef(code),{['pins.'+s.id]:F().deleteField()}); delete pins[s.id];
+}
+init();
+})();
+</script>
+</body>
+</html>
